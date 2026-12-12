@@ -1,5 +1,7 @@
 # danger-checkstyle_format
 
+[![CI](https://github.com/noboru-i/danger-checkstyle_format/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/noboru-i/danger-checkstyle_format/actions/workflows/ci.yml)
+
 Checkstyle 形式の XML レポートを Danger の警告に変換するプラグインです。
 
 ## インストール
