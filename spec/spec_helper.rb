@@ -2,8 +2,8 @@
 
 require "pathname"
 ROOT = Pathname.new(File.expand_path("..", __dir__))
-$:.unshift("#{ROOT}lib".to_s)
-$:.unshift("#{ROOT}spec".to_s)
+$:.unshift(ROOT.join("lib").to_s)
+$:.unshift(ROOT.join("spec").to_s)
 
 require "bundler/setup"
 require "pry"
@@ -11,11 +11,7 @@ require "pry"
 require "rspec"
 require "danger"
 
-if `git remote -v` == ""
-  puts "You cannot run tests without setting a local git remote on this repo"
-  puts "It's a weird side-effect of Danger's internals."
-  exit(0)
-end
+abort "Danger specs require a Git remote in the test checkout" if `git remote -v`.strip.empty?
 
 # Use coloured output, it's the best.
 RSpec.configure do |config|

@@ -27,7 +27,7 @@ module Danger
     # Report checkstyle warnings
     #
     # @return   [void]
-    def report(file, inline_mode: true)
+    def report(file, legacy_inline_mode = true, inline_mode: legacy_inline_mode) # rubocop:disable Style/OptionalBooleanParameter
       raise "Please specify file name." if file.empty?
       raise "No checkstyle file was found at #{file}" unless File.exist? file
 
@@ -39,7 +39,7 @@ module Danger
     # Report checkstyle warnings by XML text
     #
     # @return   [void]
-    def report_by_text(text, inline_mode: true)
+    def report_by_text(text, legacy_inline_mode = true, inline_mode: legacy_inline_mode) # rubocop:disable Style/OptionalBooleanParameter
       raise "Please specify xml text." if text.empty?
 
       errors = parse(text)

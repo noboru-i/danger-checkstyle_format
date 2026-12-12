@@ -14,6 +14,37 @@ module Danger
         @checkstyle_format = @dangerfile.checkstyle_format
       end
 
+      [[:report, "spec/fixtures/checkstyle.xml"], [:report_by_text, nil]].each do |method_name, file|
+        describe "##{method_name}" do
+          let(:input) { file || File.read("spec/fixtures/checkstyle.xml") }
+
+          before { @checkstyle_format.base_path = "/path/to" }
+
+          it "reports inline by default" do
+            @checkstyle_format.public_send(method_name, input)
+            expect(@checkstyle_format.violation_report[:warnings].size).to eq(4)
+          end
+
+          it "accepts the legacy positional true flag" do
+            @checkstyle_format.public_send(method_name, input, true)
+            expect(@checkstyle_format.violation_report[:warnings].size).to eq(4)
+          end
+
+          it "accepts the true keyword flag" do
+            @checkstyle_format.public_send(method_name, input, inline_mode: true)
+            expect(@checkstyle_format.violation_report[:warnings].size).to eq(4)
+          end
+
+          it "preserves the historical error for positional false" do
+            expect { @checkstyle_format.public_send(method_name, input, false) }.to raise_error(RuntimeError, "not implemented.")
+          end
+
+          it "preserves the historical error for keyword false" do
+            expect { @checkstyle_format.public_send(method_name, input, inline_mode: false) }.to raise_error(RuntimeError, "not implemented.")
+          end
+        end
+      end
+
       describe ".send_inline_comment" do
         it "calls certain argument" do
           errors = [
