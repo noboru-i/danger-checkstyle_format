@@ -1,12 +1,15 @@
-# このリポジトリの作業ルール
+# Repository guidelines
 
-## 変更は Pull Request で進める
+## Pull requests
 
-- `main` に直接 push しない。最新の `origin/main` を起点に作業ブランチを作り、そのブランチを push して `main` 宛ての Pull Request（PR）を作成する。
-- PR に変更内容と検証結果を記載する。CI とレビューを確認し、PR 経由でマージする。エージェントはユーザーの明示指示なしにマージしない。
+- Never push directly to `main`. Create a branch from the latest `origin/main`, push that branch, and open a pull request against `main`.
+- Follow `CONTRIBUTING.md`. Write the pull request title and description in English. Explain what changed, why, and how you verified it.
+- Check CI results and review feedback before merging. Merge only through the pull request and only when the user explicitly asks you to do so.
 
-## RubyGems への公開
+## Publishing to RubyGems
 
-- 通常の PR や `main` への push では gem を公開しない。公開は、明示承認のもと `main` に取り込まれたコミットに gem の版と一致する新しい `vX.Y.Z` タグを付け、個別に push して開始する。公開済みの版やタグを検証に再利用しない。
-- `.github/workflows/release.yml` は GitHub Environment `release` を使用する。RubyGems の Trusted Publisher は `noboru-i/danger-checkstyle_format` / `release.yml` / `release`。長期の RubyGems API キーを GitHub Secrets に追加しない。
-- 公開ジョブを承認する前に、タグのコミット、公開ワークフローがレビュー済みの内容と一致すること、テスト結果と成果物の SHA-256 を確認する。不要な承認待ちの実行はキャンセルする。公開に失敗した場合は、再実行の前に RubyGems 上で対象版の有無を確認する。
+- Never publish the gem from a pull request or a push to `main`.
+- Start a release only with explicit approval. Tag a commit already merged into `main` with a new `vX.Y.Z` tag matching the gem version, then push that tag individually. Never reuse an existing tag or a published version for testing.
+- Use RubyGems Trusted Publishing with repository `noboru-i/danger-checkstyle_format`, workflow `.github/workflows/release.yml`, and GitHub environment `release`. Do not store long-lived RubyGems API keys in GitHub Secrets.
+- Before approving the publish job, verify the tagged commit, confirm that the release workflow matches the reviewed version, and check the test results and the artifact's SHA-256 checksum.
+- Cancel runs that no longer need approval. If publishing fails, check whether the version is already on RubyGems before retrying.
