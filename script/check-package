@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Build and smoke-test the package outside the source tree; never publish it.
+set -euo pipefail
+
+name=danger-checkstyle_format
+version=$(ruby -r ./lib/checkstyle_format/gem_version -e 'puts CheckstyleFormat::VERSION')
+[[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+package="$PWD/pkg/$name-$version.gem"
+mkdir -p pkg
+gem build "$name.gemspec" --output "$package"
+
+smoke=$(mktemp -d)
+trap 'rm -rf -- "$smoke"' EXIT
+(
+  cd "$smoke"
+  unset RUBYLIB RUBYOPT BUNDLE_GEMFILE
+  export GEM_HOME="$smoke/gems" GEM_PATH="$smoke/gems"
+  gem install --no-document --clear-sources --source https://rubygems.org "$package"
+  ruby -r danger -r danger_plugin -e '
+    abort "wrong package version" unless Gem.loaded_specs.fetch(ARGV.fetch(0)).version.to_s == ARGV.fetch(1)
+    abort "plugin not loaded" unless defined?(Danger::DangerCheckstyleFormat)
+  ' "$name" "$version"
+)
