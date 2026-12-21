@@ -1,0 +1,15 @@
+# Repository guidelines
+
+## Pull requests
+
+Follow [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Merge only when the user explicitly asks you to, after checking CI results and review feedback.
+
+## Publishing to RubyGems
+
+- Never publish the gem from a pull request or a push to `main`.
+- Start a release only with explicit approval. Tag a commit already merged into `main` with a new `vX.Y.Z` tag matching the gem version, then push that tag individually. Never reuse an existing tag or a published version for testing.
+- Use RubyGems Trusted Publishing with repository `noboru-i/danger-checkstyle_format`, workflow `.github/workflows/release.yml`, and GitHub environment `release`. Do not store long-lived RubyGems API keys in GitHub Secrets.
+- Before approving the publish job, verify the tagged commit, confirm that the release workflow matches the reviewed version, and check the test results and the artifact's SHA-256 checksum.
+- Cancel runs that no longer need approval. If publishing fails, check whether the version is already on RubyGems before retrying.

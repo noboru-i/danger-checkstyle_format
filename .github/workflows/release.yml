@@ -1,0 +1,95 @@
+name: Publish gem to RubyGems
+
+'on':
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: rubygems-danger-checkstyle_format
+  queue: max
+
+jobs:
+  build:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      filename: ${{ steps.package.outputs.filename }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release tag and main ancestry
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          git merge-base --is-ancestor HEAD origin/main
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          bundler-cache: true
+      - name: Verify version and that it is unpublished
+        run: |
+          version=$(ruby -r ./lib/checkstyle_format/gem_version -e 'puts CheckstyleFormat::VERSION')
+          [[ "$GITHUB_REF_NAME" == "v$version" ]]
+          url="https://rubygems.org/api/v2/rubygems/danger-checkstyle_format/versions/$version.json"
+          status=$(curl --silent --show-error --max-time 30 --output /dev/null --write-out '%{http_code}' "$url")
+          if [[ "$status" != 404 ]]; then
+            printf 'Expected an unpublished version (HTTP 404); RubyGems returned %s\n' "$status" >&2
+            exit 1
+          fi
+      - run: bundle exec rake spec
+      - name: Build, smoke-test, and fingerprint the gem
+        id: package
+        run: |
+          bash script/check-package
+          filename="danger-checkstyle_format-${GITHUB_REF_NAME#v}.gem"
+          checksum=$(sha256sum "pkg/$filename")
+          printf 'filename=%s\nsha256=%s\n' "$filename" "${checksum%% *}" >> "$GITHUB_OUTPUT"
+          printf 'Tag: `%s`\n\nCommit: `%s`\n\nSHA-256: `%s`\n' "$GITHUB_REF_NAME" "$(git rev-parse HEAD)" "${checksum%% *}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-gem
+          path: pkg/${{ steps.package.outputs.filename }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      id-token: write
+    env:
+      GEM_FILENAME: ${{ needs.build.outputs.filename }}
+      GEM_SHA256: ${{ needs.build.outputs.sha256 }}
+    steps:
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: '3.3.14'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-gem
+          path: release-package
+          digest-mismatch: error
+      - name: Verify the release package
+        working-directory: release-package
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          [[ "$GEM_FILENAME" == "danger-checkstyle_format-${GITHUB_REF_NAME#v}.gem" ]]
+          [[ "$GEM_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$GEM_SHA256" "$GEM_FILENAME" | sha256sum --check --strict
+          ruby -r rubygems/package -e '
+            spec = Gem::Package.new(ARGV.fetch(0)).spec
+            abort "unexpected gem metadata" unless spec.name == "danger-checkstyle_format" &&
+              spec.version.to_s == ARGV.fetch(1) && spec.platform.to_s == "ruby"
+          ' "$GEM_FILENAME" "${GITHUB_REF_NAME#v}"
+      - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          trusted-publisher: 'true'
+      - name: Publish the verified package
+        run: gem push --host https://rubygems.org "release-package/$GEM_FILENAME"
