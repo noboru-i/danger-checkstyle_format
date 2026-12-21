@@ -2,9 +2,9 @@
 
 ## Pull requests
 
-- Never push directly to `main`. Create a branch from the latest `origin/main`, push that branch, and open a pull request against `main`.
-- Follow `CONTRIBUTING.md`. Write the pull request title and description in English. Explain what changed, why, and how you verified it.
-- Check CI results and review feedback before merging. Merge only through the pull request and only when the user explicitly asks you to do so.
+Follow [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Merge only when the user explicitly asks you to, after checking CI results and review feedback.
 
 ## Publishing to RubyGems
 
