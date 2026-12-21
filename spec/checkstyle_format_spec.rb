@@ -45,6 +45,34 @@ module Danger
         end
       end
 
+      describe "inline warning locations" do
+        let(:xml) { File.read("spec/fixtures/checkstyle.xml") }
+        let(:warnings) { @checkstyle_format.violation_report[:warnings] }
+
+        it "reports every file when the XML declaration is absent" do
+          @checkstyle_format.base_path = "/path/to"
+          @checkstyle_format.report_by_text(xml.lines.drop(1).join)
+
+          expect(warnings.map { |warning| [warning.file, warning.line] }).to eq(
+            [["XXX.java", 0], ["YYY.java", 9], ["YYY.java", 12], ["YYY.java", 15]]
+          )
+        end
+
+        it "strips a literal workspace prefix containing parentheses" do
+          @checkstyle_format.base_path = "/jobs/project-(PR)/workspace@2/"
+          @checkstyle_format.report_by_text(xml.gsub("/path/to/", @checkstyle_format.base_path))
+
+          expect(warnings.first).to eq(Violation.new("File does not end with a newline.", false, "XXX.java", 0))
+        end
+
+        it "leaves a different directory intact when the base path contains a dot" do
+          @checkstyle_format.base_path = "/path.to"
+          @checkstyle_format.report_by_text(xml)
+
+          expect(warnings.first.file).to eq("/path/to/XXX.java")
+        end
+      end
+
       describe ".send_inline_comment" do
         it "calls certain argument" do
           errors = [

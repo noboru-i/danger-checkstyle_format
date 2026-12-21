@@ -53,13 +53,11 @@ module Danger
       require "ox"
 
       doc = Ox.parse(text)
-      present_elements = doc.nodes.first.nodes.reject do |test|
-        test.nodes.empty?
-      end
+      root = doc.kind_of?(Ox::Document) ? doc.root : doc
       base_path_suffix = @base_path.end_with?("/") ? "" : "/"
       base_path = @base_path + base_path_suffix
-      present_elements.flat_map do |parent|
-        parent.nodes.map do |child|
+      root.locate("file").flat_map do |parent|
+        parent.locate("error").map do |child|
           CheckstyleError.generate(child, parent, base_path)
         end
       end
