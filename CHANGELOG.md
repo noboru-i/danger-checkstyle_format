@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.2.0] - Unreleased
+## [0.2.0] - 2026-12-22
 
 ### Breaking changes and upgrade notes
 
@@ -49,7 +49,7 @@ This date is the tag date. The [RubyGems version history](https://rubygems.org/g
 
 - Initial release. Read Checkstyle XML files with `checkstyle_format.report` and report violations as Danger warnings with a file path and line number.
 
-[0.2.0]: https://github.com/noboru-i/danger-checkstyle_format/compare/v0.1.1...main
+[0.2.0]: https://github.com/noboru-i/danger-checkstyle_format/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/noboru-i/danger-checkstyle_format/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/noboru-i/danger-checkstyle_format/compare/v0.0.4...v0.1.0
 [0.0.4]: https://github.com/noboru-i/danger-checkstyle_format/compare/v0.0.3...v0.0.4
