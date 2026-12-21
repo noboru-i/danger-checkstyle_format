@@ -1,0 +1,6 @@
+source 'https://rubygems.org'
+
+# Exercise the local plugin without the development tools pinned in Gemfile.lock.
+gem 'danger-checkstyle_format', path: '.'
+gem 'pry'
+gem 'rspec', '~> 3.12'
