@@ -21,7 +21,7 @@ jobs:
       filename: ${{ steps.package.outputs.filename }}
       sha256: ${{ steps.package.outputs.sha256 }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -29,7 +29,7 @@ jobs:
         run: |
           [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
           git merge-base --is-ancestor HEAD origin/main
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+      - uses: ruby/setup-ruby@v1.349.0
         with:
           bundler-cache: true
       - name: Verify version and that it is unpublished
@@ -51,7 +51,7 @@ jobs:
           checksum=$(sha256sum "pkg/$filename")
           printf 'filename=%s\nsha256=%s\n' "$filename" "${checksum%% *}" >> "$GITHUB_OUTPUT"
           printf 'Tag: `%s`\n\nCommit: `%s`\n\nSHA-256: `%s`\n' "$GITHUB_REF_NAME" "$(git rev-parse HEAD)" "${checksum%% *}" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: release-gem
           path: pkg/${{ steps.package.outputs.filename }}
@@ -68,11 +68,11 @@ jobs:
       GEM_FILENAME: ${{ needs.build.outputs.filename }}
       GEM_SHA256: ${{ needs.build.outputs.sha256 }}
     steps:
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+      - uses: ruby/setup-ruby@v1.349.0
         with:
           # Keep in sync with .ruby-version; this job does not check out the repository.
           ruby-version: '4.0.10'
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: release-gem
           path: release-package
@@ -89,7 +89,7 @@ jobs:
             abort "unexpected gem metadata" unless spec.name == "danger-checkstyle_format" &&
               spec.version.to_s == ARGV.fetch(1) && spec.platform.to_s == "ruby"
           ' "$GEM_FILENAME" "${GITHUB_REF_NAME#v}"
-      - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
         with:
           trusted-publisher: 'true'
       - name: Publish the verified package
