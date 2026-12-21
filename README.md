@@ -8,7 +8,7 @@ A Danger plugin that reports warnings from Checkstyle XML files.
 
 ## Installation
 
-The plugin on `main` requires Ruby 3.2 or later.
+Starting with version 0.2.0, the plugin requires Ruby 3.2 or later and Ox `>= 2.14.19, < 3.0`. See the [upgrade notes](CHANGELOG.md) if you use an earlier version.
 
 ```sh
 gem install danger-checkstyle_format

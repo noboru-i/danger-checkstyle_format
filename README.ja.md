@@ -8,7 +8,7 @@ Checkstyle 形式の XML レポートを Danger の警告に変換するプラ�
 
 ## インストール
 
-`main` ブランチのプラグインには Ruby 3.2 以降が必要です。
+バージョン 0.2.0 以降では、Ruby 3.2 以降と Ox 2.14.19 以上 3.0 未満が必要です。旧版からの移行時は [変更履歴](CHANGELOG.md) を参照してください。
 
 ```sh
 gem install danger-checkstyle_format
